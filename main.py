@@ -1,17 +1,23 @@
 # OBJETIVO: criar um RPG com POO
 import random 
 class Personagem:
-    def __init__(self , nome , forca , mana , sorte , vida , resist_fisica , resist_mag) -> None:
+    def __init__(self , nome , forca , poder_mag  ,mana , sorte , vida , resist_fisica , resist_mag) -> None:
         self.nome = nome
         self.forca = forca
+        self.poder_mag = poder_mag
         self.mana = mana
         self.sorte = sorte
         self.vida = vida
         self.resist_fisica = resist_fisica
         self.resist_mag = resist_mag
+        self.vida_maxima = vida
         
         
-    def atacar(self , alvo):
+    def atacar(self , alvo , dano=None):
+        
+        if dano is None:
+            dano = self.forca
+        
         if not self.estar_vivo():
            return f"{self.nome} está morto e não pode realizar essa ação "
             
@@ -19,7 +25,7 @@ class Personagem:
            return f"{self.nome} já está morto "
        
         if not alvo.esquivar():
-            dano_sofrido = alvo.receber_dano_fis(self.forca)
+            dano_sofrido = alvo.receber_dano_fis(dano)
             return f"{self.nome} retirou {dano_sofrido} de vida do(a) {alvo.nome}"
         else:
             return f"{alvo.nome} desviou do ataque"
@@ -50,6 +56,90 @@ class Personagem:
         if self.vida < 0:
             self.vida = 0
         return dano_final_mag
+            
+    def __str__(self):
+        return f" {self.nome} - Força: {self.forca} - Força Mágica: {self.poder_mag} - Mana: {self.mana} - Sorte: {self.sorte} - Vida: {self.vida: .2f}"
+        
+class Guerreiro(Personagem):
+    def classe(self):
+        return f"Guerreiro"
+    
+    def ataque_guerreiro(self , alvo):
+        amplificacao = 1.1
+        furia = self.forca * amplificacao
+        return self.atacar(alvo , furia)
+        
+    def vitalidade_espartana(self):
+        vitalidade = 0.9
+        valor_sobrevida = round(1.1 * self.vida_maxima , 2)
+        saude_inical = self.vida
+        self.vida += round(self.vida_maxima*vitalidade , 2)
+        saude_restaurada = round(self.vida - saude_inical , 2)
+     
+    
+        if self.vida > self.vida_maxima and  (self.vida > valor_sobrevida) :
+            self.vida = valor_sobrevida
+            saude_restaurada = round(self.vida - saude_inical , 2)
+            return f"O Guerreiro atingiu a saúde completa, logo restaurou apenas  {saude_restaurada}"
+        
+        return f"{self.nome} usou a vitalidade espartana e recuperou {saude_restaurada:.2f}"
+            
+        
+    def __str__(self):
+        return f" {self.classe()} - {super().__str__()} "
+      
+      
+      
+    
+      
+      
+      
+      
+      
+      
+      
+        
+personagens = {
+    "fael" : Guerreiro(
+        nome="LEPRA",
+        forca=10,
+        poder_mag=5,
+        mana=10,
+        sorte=00,
+        vida=100,
+        resist_fisica=0,
+        resist_mag=1 ) ,
+        
+
+     "gb" : Personagem(
+        nome="Devorador de cu's",
+        forca=10,
+        poder_mag=5,
+        mana=10,
+        sorte=100,
+        vida=100,
+        resist_fisica=0,
+        resist_mag=1 ) ,
+        
+    
+    }
+
+
+
+if not personagens :
+    print("sem personagem disponível")
+    
+else:
+    fael = personagens.get("fael")
+    gb = personagens.get("gb")
+    
+    if gb is None or fael is None:
+        print("Existe jogadores inválidos, verifique o nome da variável")
+    else:
+        print(gb.atacar(fael))
+        print(fael.ataque_guerreiro(gb))
+        print(fael.vitalidade_espartana())
+        print(fael)
     
     # def total_dano(self ):
     #     dano_total = 0
@@ -65,28 +155,3 @@ class Personagem:
     #     self.vida -= dano_total
             
     #     return dano_total
-            
-        
-        
-        
-            
-        
-    def __str__(self):
-        return f" {self.nome} - Força: {self.forca} - Mana: {self.mana} - Sorte: {self.sorte} - Vida: {self.vida}"
-        
-        
-personagens = {
-    "fael" : Personagem("fael" , 10 , 5 , 50 , 100 ,1 , 1  ) ,
-    "gb" : Personagem("gb" , 100, 5 , 3 , 100 ,1 , 1)
-     }
-
-
-if not personagens :
-    print("sem personagem disponível")
-    
-else:
-    fael = personagens.get("fael")
-    gb = personagens.get("gb")
-    print(gb.atacar(fael))
-    print(fael.atacar(gb))
-    print(fael)
