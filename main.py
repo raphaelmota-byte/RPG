@@ -66,11 +66,12 @@ class Guerreiro(Personagem):
     
     def ataque_guerreiro(self , alvo):
         amplificacao = 1.1
-        furia = self.forca * amplificacao
+        amplificacao_min = max(1 , amplificacao)
+        furia = self.forca * amplificacao_min
         return self.atacar(alvo , furia)
         
     def vitalidade_espartana(self):
-        vitalidade = 0.9
+        vitalidade = 0.1
         valor_sobrevida = round(1.1 * self.vida_maxima , 2)
         saude_inical = self.vida
         self.vida += round(self.vida_maxima*vitalidade , 2)
@@ -86,12 +87,26 @@ class Guerreiro(Personagem):
             
         
     def __str__(self):
-        return f" {self.classe()} - {super().__str__()} "
+        return f"{self.classe()} - {super().__str__()} "
       
       
       
     
-      
+class Mago(Personagem):
+    def classe(self):
+        return "Mago"
+        
+    def ataque_magico(self , alvo):
+        amplificacao_mag = 1.1
+        amplificacao_min = max(1 , amplificacao_mag)
+        ataque_do_sabio = self.poder_mag * amplificacao_min
+        return self.atacar(alvo , ataque_do_sabio)
+        
+        
+        
+        
+    def __str__(self):
+        return f"{self.classe()} - {super().__str__()} "
       
       
       
@@ -111,12 +126,12 @@ personagens = {
         resist_mag=1 ) ,
         
 
-     "gb" : Personagem(
+     "gb" : Mago(
         nome="Devorador de cu's",
         forca=10,
-        poder_mag=5,
+        poder_mag=10,
         mana=10,
-        sorte=100,
+        sorte=0,
         vida=100,
         resist_fisica=0,
         resist_mag=1 ) ,
@@ -136,10 +151,11 @@ else:
     if gb is None or fael is None:
         print("Existe jogadores inválidos, verifique o nome da variável")
     else:
-        print(gb.atacar(fael))
-        print(fael.ataque_guerreiro(gb))
-        print(fael.vitalidade_espartana())
+        #print(fael.ataque_guerreiro(gb))
+        #print(fael.vitalidade_espartana())
         print(fael)
+        print(gb)
+        print(gb.ataque_magico(fael))
     
     # def total_dano(self ):
     #     dano_total = 0
